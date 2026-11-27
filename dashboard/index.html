@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar — pre-token launches ranked by expected launch value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Token Radar</h1>
+    <p class="sub">Pre-token launches ranked by expected launch value. The 198 launch-eligible
+    pre-token protocols lead the board; traded and token-recorded protocols sit below as
+    comps, with launch-attributable values scaled under the smallest eligible launch value.
+    Every figure on this page is computed from the sealed snapshot by the program that
+    built it — nothing is a hardcoded list of names.</p>
+    <p class="meta" id="meta-line">Loading snapshot…</p>
+  </div>
+</header>
+
+<section class="kpis" id="kpis" aria-label="Integrity and model checks"></section>
+
+<nav class="tabs" aria-label="Views">
+  <button id="tab-board" class="tab active" type="button">Board</button>
+  <button id="tab-model" class="tab" type="button">Model &amp; audit</button>
+</nav>
+
+<main>
+  <section id="board-view">
+    <div class="controls">
+      <label>Search <input id="q" type="search" placeholder="name or slug" autocomplete="off"></label>
+      <label>Status
+        <select id="f-status">
+          <option value="">All statuses</option>
+          <option value="pre-token">Pre-token (eligible)</option>
+          <option value="pre-token-monitor">Pre-token (monitor)</option>
+          <option value="traded">Traded</option>
+          <option value="token-recorded">Token recorded</option>
+        </select>
+      </label>
+      <label>Farm verdict
+        <select id="f-verdict">
+          <option value="">Any verdict</option>
+          <option value="FARM">FARM</option>
+          <option value="THIN">THIN</option>
+          <option value="SKIP">SKIP</option>
+        </select>
+      </label>
+      <label>Sort by
+        <select id="f-sort">
+          <option value="rank">Rank (board order)</option>
+          <option value="value">Implied value</option>
+          <option value="tvl">TVL</option>
+          <option value="odds">Token odds</option>
+          <option value="cost">Farm cost per hour</option>
+        </select>
+      </label>
+      <span class="count" id="row-count"></span>
+    </div>
+
+    <div class="table-wrap">
+      <table id="board">
+        <thead>
+          <tr>
+            <th class="num">Rank</th>
+            <th>Protocol</th>
+            <th>Status</th>
+            <th class="num">TVL</th>
+            <th class="num">7d</th>
+            <th class="num">Fitted</th>
+            <th class="num">Odds</th>
+            <th class="num">Launch value</th>
+            <th class="num">Value band (est.)</th>
+            <th class="num">Rank range (est.)</th>
+            <th>Farm verdict</th>
+            <th class="num">Cost / hour</th>
+          </tr>
+        </thead>
+        <tbody id="board-body"></tbody>
+      </table>
+    </div>
+    <div class="pager">
+      <button id="prev-page" type="button">← Previous</button>
+      <span id="page-label"></span>
+      <button id="next-page" type="button">Next →</button>
+    </div>
+
+    <section id="detail" class="detail" hidden>
+      <h2 id="detail-title"></h2>
+      <dl id="detail-facts" class="facts"></dl>
+      <h3>Farm plan — concrete steps, costs and times (estimates)</h3>
+      <ol id="detail-steps" class="steps"></ol>
+      <p class="note" id="detail-note"></p>
+    </section>
+  </section>
+
+  <section id="model-view" hidden>
+    <h2>The model, honestly</h2>
+    <p>The value model is fitted at run time on the 128 traded protocols with a market cap
+    above zero. It is weak out of sample — the table below is the evidence, not a claim.
+    A typical fitted value is off by about 87%, so every board row carries a value band
+    and a rank range built from that error, labelled as estimates.</p>
+    <h3>Value model</h3>
+    <p id="formula" class="formula"></p>
+    <table class="kv" id="metrics-table"></table>
+    <h3>Token odds (peer rates, not a forecast)</h3>
+    <p>Odds are the share of protocols in each age bucket that record a token, shrunk
+    toward the global rate. They describe peers, not a causal forecast of any one
+    protocol launching.</p>
+    <table class="kv" id="odds-table"></table>
+    <h3>Farm economics</h3>
+    <p id="farm-text"></p>
+    <h3>Audit ledger — every protocol in the snapshot, accounted for</h3>
+    <table class="kv" id="audit-table"></table>
+    <h3>Traded comps — the largest tokens that already trade</h3>
+    <table class="kv" id="live-table"></table>
+    <h3>What is still weak</h3>
+    <ul class="caveats">
+      <li>Held-out R² of about 0.14–0.18: TVL explains roughly a fifth of the variance; the
+      rest is noise this snapshot cannot see.</li>
+      <li>The growth term's negative sign is a down-week artefact (median traded 7-day
+      change about −9%); it is capped small and disclosed in the formula.</li>
+      <li>33 of the 128 traded protocols have no listed date, so their age is unknown.</li>
+      <li>Expected launch values are much smaller than fitted values alone, because the
+      odds multiply the fitted value down. That is an honest consequence, not a bug.</li>
+      <li>Rows below the 198 eligible leaders carry launch-attributable values scaled
+      proportionally under the smallest eligible launch value — they are comps, not
+      launch values.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <p>Token Radar radar-5. Built from the sealed snapshot by a program, not by hand:
+  the board, the model metrics, the odds, the farm plans and the audit ledger are all
+  computed from the same snapshot bytes on every run.</p>
+</footer>
+
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
